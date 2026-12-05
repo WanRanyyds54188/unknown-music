@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#000000" />
+<meta name="color-scheme" content="dark" />
+<title>unknown音乐搜索</title>
+<meta name="description" content="unknown 音乐搜索：酷我 · QQ音乐 · 网易云 · 24bit 母带，在线播放与下载，可选转 MP3。" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/favicon.svg" />
+<link rel="preload" href="/fonts/unknown.ttf" as="font" type="font/ttf" crossorigin />
+<link rel="stylesheet" href="/styles.css" />
+<link rel="stylesheet" href="/apple-music.css" />
+<link rel="stylesheet" href="/ui-moments.css" />
+</head>
+<body>
+
+<!-- 流动的黑白背景 -->
+<div class="ambient" aria-hidden="true">
+  <span class="blob b1"></span>
+  <span class="blob b2"></span>
+  <span class="blob b3"></span>
+  <span class="blob b4"></span>
+  <span class="blob b5"></span>
+  <span class="blob b6"></span>
+  <span class="grain"></span>
+  <span class="vignette"></span>
+</div>
+
+<header class="top">
+  <a class="brand" href="/" aria-label="unknown 首页">
+    <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="32" r="32" fill="#000" />
+      <circle cx="32" cy="32" r="30.5" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1.4" />
+      <path d="M21 22v12a11 11 0 0 0 22 0V22" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" />
+    </svg>
+    <span class="brand-name">unknown</span>
+  </a>
+
+  <div class="searchwrap">
+    <label class="search" for="q">
+      <svg viewBox="0 0 24 24" class="search-icon" aria-hidden="true">
+        <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7" />
+        <path d="M16.2 16.2 21 21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+      </svg>
+      <input id="q" type="search" placeholder="搜索歌曲、歌手、专辑" autocomplete="off" spellcheck="false" enterkeyhint="search" />
+      <button class="search-clear" id="qClear" type="button" aria-label="清空" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+      </button>
+    </label>
+    <div class="suggest" id="suggest" role="listbox" hidden></div>
+  </div>
+
+  <nav class="sources" id="sources" role="tablist" aria-label="音源">
+    <span class="seg" aria-hidden="true"></span>
+    <button type="button" role="tab" class="src is-on" data-source="kuwo">酷我</button>
+    <button type="button" role="tab" class="src" data-source="qq">QQ</button>
+    <button type="button" role="tab" class="src" data-source="netease">网易云</button>
+    <button type="button" role="tab" class="src" data-source="bit24">24bit</button>
+  </nav>
+</header>
+
+<main class="main">
+  <div class="hero">
+    <h1 class="hero-word" id="heroWord" aria-label="unknown">
+      <span class="hero-text" id="heroText">unknown</span><span class="hero-caret" aria-hidden="true"></span>
+    </h1>
+    <p class="visit-count" aria-live="polite"><span>总访问次数</span><strong id="visitTotal">—</strong></p>
+  </div>
+
+  <div class="listhead">
+    <p class="eyebrow" id="eyebrow">RECOMMEND</p>
+    <h1 class="heading" id="heading">今天听点什么</h1>
+    <p class="meta" id="meta">正在取回推荐…</p>
+  </div>
+
+  <div class="pull" id="pull" aria-hidden="true">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /></svg>
+  </div>
+  <ul class="rows" id="rows"></ul>
+  <p class="state" id="state" hidden></p>
+  <button type="button" class="more" id="more" hidden>加载更多</button>
+</main>
+
+<!-- 底部播放条 -->
+<footer class="dock" id="dock">
+  <div class="dock-bar"><i id="bar"></i></div>
+  <button type="button" class="dock-art" id="dockArt" aria-label="展开播放界面">
+    <img id="dockCover" alt="" hidden />
+    <svg viewBox="0 0 24 24" class="dock-art-fallback" aria-hidden="true">
+      <path d="M9 18V6l10-2v11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+      <circle cx="7" cy="18" r="2.1" fill="none" stroke="currentColor" stroke-width="1.5" />
+      <circle cx="17" cy="15" r="2.1" fill="none" stroke="currentColor" stroke-width="1.5" />
+    </svg>
+  </button>
+  <div class="dock-text">
+    <p class="dock-title" id="dockTitle">还没开始播放</p>
+    <p class="dock-artist" id="dockArtist">选一首歌，或者搜点什么</p>
+  </div>
+  <div class="dock-controls">
+    <button type="button" class="ic" id="prev" aria-label="上一首">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6v12L8 12l10-6Z" fill="currentColor" /><rect x="5" y="6" width="2" height="12" rx="1" fill="currentColor" /></svg>
+    </button>
+    <button type="button" class="ic ic-play" id="play" aria-label="播放">
+      <svg viewBox="0 0 24 24" class="i-play" aria-hidden="true"><path d="M8 5.5v13l10-6.5-10-6.5Z" fill="currentColor" /></svg>
+      <svg viewBox="0 0 24 24" class="i-pause" aria-hidden="true"><rect x="7" y="5.5" width="3.4" height="13" rx="1.2" fill="currentColor" /><rect x="13.6" y="5.5" width="3.4" height="13" rx="1.2" fill="currentColor" /></svg>
+    </button>
+    <button type="button" class="ic" id="next" aria-label="下一首">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6v12l10-6L6 6Z" fill="currentColor" /><rect x="17" y="6" width="2" height="12" rx="1" fill="currentColor" /></svg>
+    </button>
+  </div>
+  <div class="dock-extra">
+    <button type="button" class="pill" id="dQuality" disabled>--</button>
+    <button type="button" class="pill" id="dDownload" disabled>下载</button>
+    <button type="button" class="ic ic-lyric" id="dLyric" aria-label="播放界面与歌词" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h10M5 17h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+    </button>
+  </div>
+</footer>
+
+<!-- 播放界面 + 歌词 -->
+<section class="stage" id="stage" aria-hidden="true" aria-label="播放界面">
+  <div class="stage-ambient" aria-hidden="true">
+    <span class="blob b1"></span>
+    <span class="blob b2"></span>
+    <span class="blob b3"></span>
+    <span class="blob b4"></span>
+    <span class="blob b5"></span>
+    <span class="blob b6"></span>
+  </div>
+  <div class="stage-bg" id="stageBg"></div>
+
+  <div class="stage-grip" id="stageGrip" role="button" tabindex="0" aria-label="下拉收起">
+    <span></span>
+  </div>
+
+  <div class="stage-grid">
+    <div class="stage-left">
+      <div class="stage-art">
+        <img id="stageCover" alt="" hidden />
+        <svg viewBox="0 0 24 24" class="stage-art-fallback" aria-hidden="true">
+          <path d="M9 18V6l10-2v11" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+          <circle cx="7" cy="18" r="2.1" fill="none" stroke="currentColor" stroke-width="1.2" />
+          <circle cx="17" cy="15" r="2.1" fill="none" stroke="currentColor" stroke-width="1.2" />
+        </svg>
+      </div>
+      <div class="stage-info">
+        <p class="stage-eyebrow" id="stageSource">NOW PLAYING</p>
+        <h2 id="stageTitle">--</h2>
+        <p id="stageArtist">--</p>
+      </div>
+      <div class="stage-actions">
+        <button type="button" class="pill" id="sQuality" disabled>--</button>
+        <button type="button" class="pill" id="sDownload" disabled>下载</button>
+        <button type="button" class="pill" id="sClose">收起</button>
+      </div>
+    </div>
+
+    <div class="stage-right">
+      <div class="lyrics" id="lyrics" tabindex="0" aria-label="歌词">
+        <p class="lyrics-empty" id="lyricsEmpty">正在取回歌词…</p>
+        <div class="lyrics-track" id="lyricsTrack"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage-foot">
+    <div class="stage-seek">
+      <span id="sNow">0:00</span>
+      <div class="seek-wrap">
+        <input type="range" id="sSeek" min="0" max="1000" value="0" step="1" aria-label="播放进度" />
+        <output class="seek-tip" id="sSeekTip" for="sSeek" aria-hidden="true">0:00.00</output>
+      </div>
+      <span id="sDur">0:00</span>
+    </div>
+    <div class="stage-controls">
+      <button type="button" class="ic" id="sPrev" aria-label="上一首">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6v12L8 12l10-6Z" fill="currentColor" /><rect x="5" y="6" width="2" height="12" rx="1" fill="currentColor" /></svg>
+      </button>
+      <button type="button" class="ic ic-play" id="sPlay" aria-label="播放">
+        <svg viewBox="0 0 24 24" class="i-play" aria-hidden="true"><path d="M8 5.5v13l10-6.5-10-6.5Z" fill="currentColor" /></svg>
+        <svg viewBox="0 0 24 24" class="i-pause" aria-hidden="true"><rect x="7" y="5.5" width="3.4" height="13" rx="1.2" fill="currentColor" /><rect x="13.6" y="5.5" width="3.4" height="13" rx="1.2" fill="currentColor" /></svg>
+      </button>
+      <button type="button" class="ic" id="sNext" aria-label="下一首">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6v12l10-6L6 6Z" fill="currentColor" /><rect x="17" y="6" width="2" height="12" rx="1" fill="currentColor" /></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<div class="sheet" id="sheet" hidden></div>
+
+<!-- 下载 / 转码进度卡（全部完成才落盘） -->
+<aside class="dlcard" id="dlcard" hidden role="status" aria-live="polite">
+  <div class="dlcard-top">
+    <p class="dlcard-name" id="dlName">--</p>
+    <button type="button" class="dlcard-x" id="dlHide" aria-label="收起">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+    </button>
+  </div>
+  <div class="dlcard-bar"><i id="dlFill"></i></div>
+  <div class="dlcard-foot">
+    <span class="dlcard-stage" id="dlStage">准备中</span>
+    <span class="dlcard-num" id="dlNum"></span>
+  </div>
+</aside>
+
+<div class="toast" id="toast" hidden></div>
+
+<audio id="audio" preload="metadata"></audio>
+<script src="/motion.js" defer></script>
+<script src="/ui-moments.js" defer></script>
+<script src="/app.js" defer></script>
+</body>
+</html>

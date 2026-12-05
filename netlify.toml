@@ -1,0 +1,38 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+  command = "echo \"no build step: pure static + functions\""
+
+[build.environment]
+  # 与本地验证用的 Node 大版本保持一致
+  NODE_VERSION = "24"
+  # 线上只装 @netlify/blobs；ffmpeg（Windows 版）和 puppeteer 只在本机用
+  NPM_FLAGS = "--omit=dev"
+
+[functions]
+  node_bundler = "esbuild"
+
+# Netlify 只把函数名本身暴露成干净 URL（/api），子路径 /api/health、/api/search
+# 不会自动进函数，会直接 404。必须显式把 /api/* 转发给函数。
+# status = 200 是「重写/代理」：浏览器地址栏不变，:splat 保留子路径，query string 自动带上。
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+
+# 裸 /api 由 Netlify 的干净 URL 直接命中函数，函数里当作 health 返回，不用额外规则。
+
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/favicon.svg"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    Cache-Control = "no-store"

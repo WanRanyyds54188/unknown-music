@@ -1,0 +1,327 @@
+/* ================================================================
+ * UI Moments 动效移植样式 · github.com/guanmo-ai/ui-moments (MIT)
+ * 配合 ui-moments.js（window.UMX）使用
+ * ================================================================ */
+
+:root {
+  /* 原 interaction.css token */
+  --um-press-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --um-return-ease: cubic-bezier(0.2, 0.9, 0.34, 1.16);
+  --um-press-duration: 45ms;
+  --um-spring: cubic-bezier(0.3, 1.45, 0.5, 1);
+}
+
+/* ---- 叶片翻页（音源标签）· 原 index.html .tabs perspective ---- */
+.sources {
+  perspective: 320px;
+}
+.sources .seg {
+  will-change: transform, filter;
+}
+
+/* ---- 墨滴开关（播放键）· 原 index.html Ink Switch ----
+ * .ic-play 白底黑图标：播放时黑墨从中心铺满，图标反白 */
+.ic-play {
+  position: relative;
+  isolation: isolate;
+  /* styles.css 的 .row/.src/.ic/.pill 组规则带 overflow:hidden，
+     墨滴溅点要飞出按钮，这里用同级但后加载的规则放开 */
+  overflow: visible;
+}
+.ic-play > svg {
+  position: relative;
+  z-index: 1;
+}
+.ink-fill {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: #0a0a0c;
+  border-radius: 50%;
+  /* circle() 的百分比按 sqrt(w²+h²)/√2 算，正方形按钮上 100% = 边长，
+     会把四个角也染黑成"黑方块"；内切圆半径是 50%，扩散正好铺满整圈且不越界 */
+  clip-path: circle(0% at 50% 50%);
+  transition: clip-path 0.64s cubic-bezier(0.2, 0.75, 0.25, 1);
+  pointer-events: none;
+}
+body.is-playing .ic-play .ink-fill {
+  clip-path: circle(50% at 50% 50%);
+}
+/* 黑墨圆落在深色 dock 上会"糊"进背景，补一圈极细亮边 + 投影，
+   让它读作一颗有意的反色芯片，而不是一个洞 */
+body.is-playing .ic-play {
+  color: #fff;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+    0 6px 20px rgba(0, 0, 0, 0.5);
+}
+body.is-playing .ic-play:hover {
+  color: #fff;
+}
+body.is-playing .stage-controls .ic-play {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+    0 8px 28px rgba(255, 255, 255, 0.1),
+    0 6px 20px rgba(0, 0, 0, 0.5);
+}
+.ink-splash {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.ink-splash i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(10, 10, 12, 0.35);
+  opacity: 0;
+}
+
+/* ---- 潮汐进度（stage 进度条水槽）· 原 index.html Tide Progress ----
+ * 画布就是水槽：半透明底 + 圆角，水位从左往右涨。
+ * 原生 range 压在画布上面负责拖动，轨道透明，只留滑块 */
+.seek-wrap .um-tide {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  z-index: 0;
+  width: 100%;
+  height: 10px;
+  margin-top: -5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+}
+.seek-wrap .um-tide + input[type='range'] {
+  position: relative;
+  z-index: 1;
+}
+.seek-wrap .um-tide + input[type='range']::-webkit-slider-runnable-track {
+  background: transparent;
+}
+.seek-wrap .um-tide + input[type='range']::-moz-range-track,
+.seek-wrap .um-tide + input[type='range']::-moz-range-progress {
+  background: transparent;
+}
+
+/* ---- 下载进度环 · 原 actions.html Download Ring ----
+ * loading/done 时 pill 收窄藏文字，环与对勾叠在按钮中心 */
+#dDownload,
+#sDownload {
+  position: relative;
+}
+.dl-ring,
+.dl-check {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s 0.15s;
+}
+.dl-ring {
+  width: 20px;
+  height: 20px;
+  rotate: -90deg;
+}
+.dl-ring circle {
+  fill: none;
+  stroke-width: 3;
+}
+.dl-ring .track {
+  stroke: rgba(255, 255, 255, 0.22);
+}
+.dl-ring .bar {
+  stroke: #fff;
+  transition: stroke-dashoffset 0.15s linear;
+}
+.dl-check {
+  width: 20px;
+  height: 20px;
+}
+.dl-check path {
+  stroke: #0a0a0c;
+  transition: stroke-dashoffset 0.35s var(--um-return-ease) 0.1s;
+}
+.is-dl-loading .dl-ring,
+.is-dl-done .dl-check {
+  opacity: 1;
+}
+.is-dl-done .dl-check path {
+  stroke-dashoffset: 0;
+}
+#dDownload.is-dl-loading,
+#sDownload.is-dl-loading,
+#dDownload.is-dl-done,
+#sDownload.is-dl-done {
+  color: transparent;
+  width: 46px;
+}
+#dDownload.is-dl-done,
+#sDownload.is-dl-done {
+  background: #fff;
+  border-color: #fff;
+}
+/* 未知总量时的旋转跑马灯（沿用原版 indeterminate 思路） */
+.is-dl-indet .dl-ring .bar {
+  stroke-dasharray: 14 36.27 !important;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: um-dl-spin 1s linear infinite;
+}
+@keyframes um-dl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---- 播放爆发 · 原 actions.html Like Burst ----
+ * fixed 覆盖层，中心对齐按钮，动画结束由 JS 移除 */
+.um-burst {
+  position: fixed;
+  z-index: 999;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.um-burst-ring {
+  position: absolute;
+  inset: -22px;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  opacity: 0;
+}
+.um-burst i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0;
+}
+.um-burst i:nth-child(even) {
+  width: 4px;
+  height: 4px;
+  margin: -2px;
+}
+
+/* ---- 节拍弹跳 loader · 原 gallery/loaders Beat Bounce ----
+ * 小球在两堵墙之间往返，撞墙瞬间墙壁亮起并压扁 */
+.um-beat {
+  position: relative;
+  display: none;
+  width: 46px;
+  height: 20px;
+  margin-left: 10px;
+  vertical-align: middle;
+  --um-beat-period: 1.05s;
+}
+/* 容器带上 is-busy（取数据期间）才开始弹，其余时候只显示文字 */
+.is-busy > .um-beat {
+  display: inline-block;
+}
+.um-beat-wall {
+  position: absolute;
+  top: 30%;
+  width: 5%;
+  height: 40%;
+  border-radius: 100px;
+  background: currentColor;
+  opacity: 0.35;
+  animation: um-beat-hit var(--um-beat-period) ease-out infinite;
+}
+.um-beat-l {
+  left: 14%;
+}
+.um-beat-r {
+  right: 14%;
+  animation-delay: calc(var(--um-beat-period) * -0.5);
+}
+.um-beat-dot {
+  position: absolute;
+  top: 29.3%;
+  left: 21%;
+  width: 18%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: currentColor;
+  animation: um-beat-swing var(--um-beat-period) cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes um-beat-swing {
+  0% {
+    transform: translateX(0) scale(0.78, 1.16);
+    transform-origin: left;
+  }
+  8% {
+    transform: translateX(0) scale(1, 1);
+  }
+  42% {
+    transform: translateX(255%) scale(1, 1);
+  }
+  50% {
+    transform: translateX(255%) scale(0.78, 1.16);
+  }
+  58% {
+    transform: translateX(255%) scale(1, 1);
+  }
+  92% {
+    transform: translateX(0) scale(1, 1);
+  }
+  100% {
+    transform: translateX(0) scale(0.78, 1.16);
+  }
+}
+@keyframes um-beat-hit {
+  0%,
+  12% {
+    opacity: 0.9;
+    transform: scaleY(1.15);
+  }
+  30%,
+  100% {
+    opacity: 0.35;
+    transform: none;
+  }
+}
+
+/* ---- 按压回弹 · 原 interaction.css 按压 45ms + 回弹 overshoot ----
+ * 只接管站点里尚未自带 :active 缩放的控件 */
+.src:active,
+.more:active,
+.q-row:active,
+.search-clear:active {
+  transform: scale(0.95);
+  transition: transform var(--um-press-duration) var(--um-press-ease);
+}
+.src,
+.more,
+.q-row,
+.search-clear {
+  transition:
+    transform 320ms var(--um-return-ease),
+    color 200ms var(--ease-out),
+    background-color 150ms linear,
+    border-color 200ms var(--ease-out),
+    opacity 150ms linear;
+}
+
+/* ---- 动效降级 ---- */
+@media (prefers-reduced-motion: reduce) {
+  .ink-fill {
+    transition: none;
+  }
+  .um-beat-wall,
+  .um-beat-dot,
+  .is-dl-indet .dl-ring .bar {
+    animation: none;
+  }
+}

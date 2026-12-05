@@ -1,0 +1,23 @@
+{
+  "name": "unknown-music",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "unknown音乐搜索 · 四音源聚合（酷我 / QQ / 网易云 / 24bit）的音乐搜索 / 在线播放 / 下载站，Apple Music 风圆角播放器、辉光歌词与 UI Moments 动效，下载可选转 MP3",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "verify": "node verify-v2.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^10.5.2"
+  },
+  "devDependencies": {
+    "@ffmpeg-installer/win32-x64": "4.1.0",
+    "puppeteer-core": "^26.0.0"
+  }
+}
