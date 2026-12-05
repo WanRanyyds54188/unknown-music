@@ -17,7 +17,6 @@
     "@netlify/blobs": "^10.5.2"
   },
   "devDependencies": {
-    "@ffmpeg-installer/win32-x64": "4.1.0",
     "puppeteer-core": "^26.0.0"
   }
 }
