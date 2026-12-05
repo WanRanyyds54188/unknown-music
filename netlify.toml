@@ -2,7 +2,12 @@
   publish = "public"
   functions = "netlify/functions"
   command = "echo \"no build step: pure static + functions\""
-
+[[redirects]]
+  from = "/*"
+  to = "https://unovo.netlify.app/:splat"
+  status = 200
+  force = true
+  
 [build.environment]
   # 与本地验证用的 Node 大版本保持一致
   NODE_VERSION = "24"
